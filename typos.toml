@@ -22,3 +22,7 @@ rparen = "rparen"
 lparen = "lparen"
 mplus = "mplus"
 mminus = "mminus"
+
+[default.extend-identifiers]
+PN = "PN"
+PNGs = "PNGs"

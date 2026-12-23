@@ -4,7 +4,7 @@
 
 use std::fmt::Write as _;
 use std::fs::{self, File};
-use std::io::BufWriter;
+use std::io::{BufReader, BufWriter};
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
@@ -390,7 +390,7 @@ fn inspect_tree(path: &Path, expected_text: Option<&str>) -> (usize, String) {
 
 fn decode_png(path: &Path) -> Result<(u32, u32, Vec<u8>), String> {
     let file = File::open(path).map_err(|e| format!("open {}: {e}", path.display()))?;
-    let mut decoder = png::Decoder::new(file);
+    let mut decoder = png::Decoder::new(BufReader::new(file));
     decoder.set_transformations(png::Transformations::normalize_to_color8());
     let mut reader = decoder
         .read_info()

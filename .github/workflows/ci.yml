@@ -41,7 +41,7 @@ jobs:
         run: cargo clippy --workspace --all-targets -- -D warnings
 
       - name: Check typos
-        uses: crate-ci/typos@master
+        uses: crate-ci/typos@v1.50.2
 
       - name: Lint GitHub workflows (actionlint)
         run: |
