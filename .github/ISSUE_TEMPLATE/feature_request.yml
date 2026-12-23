@@ -1,0 +1,17 @@
+name: Feature request
+description: Propose a new feature, theme, function, or automation improvement
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Proposed feature
+      description: Describe the feature and how it improves the user or developer experience.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria / Visual impact
+      placeholder: "- Works in Standard & Scientific modes\n- Covered by engine/UI E2E tests"

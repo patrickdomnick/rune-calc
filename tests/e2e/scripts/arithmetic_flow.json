@@ -1,0 +1,9 @@
+[
+  { "t": 0.05, "hold": 0.02, "type": "tap", "key": "btn-4" },
+  { "t": 0.14, "hold": 0.02, "type": "tap", "key": "btn-2" },
+  { "t": 0.24, "hold": 0.02, "type": "tap", "key": "btn-mul" },
+  { "t": 0.34, "hold": 0.02, "type": "tap", "key": "btn-1" },
+  { "t": 0.44, "hold": 0.02, "type": "tap", "key": "btn-dot" },
+  { "t": 0.54, "hold": 0.02, "type": "tap", "key": "btn-5" },
+  { "t": 0.66, "hold": 0.02, "type": "tap", "key": "btn-eq" }
+]

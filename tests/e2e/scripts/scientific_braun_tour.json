@@ -1,0 +1,12 @@
+[
+  { "t": 0.04, "hold": 0.02, "type": "tap", "key": "mode-scientific" },
+  { "t": 0.12, "hold": 0.02, "type": "tap", "key": "btn-sin" },
+  { "t": 0.20, "hold": 0.02, "type": "tap", "key": "btn-3" },
+  { "t": 0.28, "hold": 0.02, "type": "tap", "key": "btn-0" },
+  { "t": 0.36, "hold": 0.02, "type": "tap", "key": "btn-rparen" },
+  { "t": 0.44, "hold": 0.02, "type": "tap", "key": "btn-eq" },
+  { "t": 0.54, "hold": 0.02, "type": "tap", "key": "btn-mplus" },
+  { "t": 0.62, "hold": 0.02, "type": "tap", "key": "btn-theme" },
+  { "t": 0.70, "hold": 0.02, "type": "tap", "key": "btn-theme" },
+  { "t": 0.78, "hold": 0.02, "type": "tap", "key": "btn-history" }
+]

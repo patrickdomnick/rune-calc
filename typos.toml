@@ -1,0 +1,24 @@
+[files]
+extend-exclude = [
+    "target/**",
+    "tests/visual/golden/**",
+    "docs/screenshots/**",
+    "Cargo.lock",
+    ".rune-pin.json",
+]
+
+[default.extend-words]
+acosh = "acosh"
+asinh = "asinh"
+atanh = "atanh"
+tnum = "tnum"
+oklch = "oklch"
+oklcha = "oklcha"
+deg = "deg"
+rad = "rad"
+xtask = "xtask"
+automerge = "automerge"
+rparen = "rparen"
+lparen = "lparen"
+mplus = "mplus"
+mminus = "mminus"

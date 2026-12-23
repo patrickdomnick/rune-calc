@@ -1,0 +1,7 @@
+[dev]
+patch = ["src/view.rs", "src/theme.rs"]
+bin = "rune-calc"
+
+[bundle]
+name = "Rune Calc"
+identifier = "dev.patrickdomnick.rune-calc"

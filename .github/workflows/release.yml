@@ -1,0 +1,157 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+  attestations: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release-plz-release:
+    name: Release Tag & Notes
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push'
+    outputs:
+      releases_created: ${{ steps.release-plz.outputs.releases_created }}
+      releases: ${{ steps.release-plz.outputs.releases }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Run release-plz release
+        id: release-plz
+        uses: release-plz/action@v0.5
+        with:
+          command: release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  release-plz-pr:
+    name: Maintain Release PR
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Run release-plz release-pr
+        uses: release-plz/action@v0.5
+        with:
+          command: release-pr
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  release-artifacts:
+    name: Build Release (${{ matrix.target }})
+    needs: release-plz-release
+    if: >-
+      needs.release-plz-release.outputs.releases_created == 'true' ||
+      github.event_name == 'workflow_dispatch'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            ext: tar.gz
+            bin: rune-calc
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            ext: zip
+            bin: rune-calc.exe
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            ext: tar.gz
+            bin: rune-calc
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: release-${{ matrix.target }}
+
+      - name: Resolve release tag
+        id: tag
+        shell: bash
+        env:
+          RELEASES_JSON: ${{ needs.release-plz-release.outputs.releases }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -n "$RELEASES_JSON" ]; then
+            TAG=$(echo "$RELEASES_JSON" | jq -r '.[0].tag // empty')
+          fi
+          if [ -z "${TAG:-}" ]; then
+            TAG=$(gh release view --json tagName -q .tagName 2>/dev/null || echo "dev")
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Build release binary
+        run: cargo build --release --locked --bin rune-calc --target ${{ matrix.target }}
+
+      - name: Package archive and SHA-256 checksum
+        id: pkg
+        shell: bash
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          TARGET: ${{ matrix.target }}
+          EXT: ${{ matrix.ext }}
+          BIN: ${{ matrix.bin }}
+        run: |
+          DIST="dist"
+          STAGE="rune-calc-${TAG}-${TARGET}"
+          mkdir -p "$DIST" "$STAGE"
+          cp "target/${TARGET}/release/${BIN}" "$STAGE/"
+          cp README.md LICENSE "$STAGE/"
+          ARCHIVE="${DIST}/${STAGE}.${EXT}"
+          if [ "$EXT" = "zip" ]; then
+            7z a -tzip "$ARCHIVE" "$STAGE"
+            CHECKSUM=$(sha256sum "$ARCHIVE" | awk '{print $1}')
+          else
+            tar -czf "$ARCHIVE" "$STAGE"
+            CHECKSUM=$( (sha256sum "$ARCHIVE" 2>/dev/null || shasum -a 256 "$ARCHIVE") | awk '{print $1}' )
+          fi
+          echo "${CHECKSUM}  $(basename "$ARCHIVE")" > "${ARCHIVE}.sha256"
+          echo "archive=$ARCHIVE" >> "$GITHUB_OUTPUT"
+          echo "sha256=${ARCHIVE}.sha256" >> "$GITHUB_OUTPUT"
+
+      - name: Generate build provenance attestation
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: ${{ steps.pkg.outputs.archive }}
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rune-calc-${{ matrix.target }}
+          path: |
+            ${{ steps.pkg.outputs.archive }}
+            ${{ steps.pkg.outputs.sha256 }}
+
+      - name: Attach assets to GitHub Release
+        if: steps.tag.outputs.tag != 'dev'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.tag.outputs.tag }}
+          ARCHIVE: ${{ steps.pkg.outputs.archive }}
+          SHA256: ${{ steps.pkg.outputs.sha256 }}
+        run: gh release upload "$TAG" "$ARCHIVE" "$SHA256" --clobber

@@ -1,0 +1,72 @@
+[workspace]
+resolver = "3"
+members = [".", "xtask"]
+default-members = ["."]
+
+[workspace.package]
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/patrickdomnick/rune-calc"
+rust-version = "1.88"
+
+[package]
+name = "rune-calc"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Polished native GPU-rendered calculator built with Rust and Rune"
+
+[features]
+default = []
+hot = ["rune/hot"]
+tooling = ["rune/tooling"]
+keys-overlay = ["rune/keys-overlay"]
+
+[dependencies]
+rune = { git = "https://github.com/anomalyco/rune", rev = "6e57ad774e94b3409cd24ba138678b43e7e9ff5a" }
+
+[profile.rune-hot]
+inherits = "dev"
+debug = 0
+incremental = true
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
+unreachable_pub = "warn"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+nursery = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+dbg_macro = "deny"
+todo = "warn"
+cast_precision_loss = "allow"
+cast_possible_truncation = "allow"
+cast_sign_loss = "allow"
+too_many_lines = "allow"
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+suboptimal_flops = "allow"
+float_cmp = "allow"
+struct_excessive_bools = "allow"
+missing_const_for_fn = "allow"
+significant_drop_tightening = "allow"
+cast_lossless = "allow"
+
+[lints]
+workspace = true

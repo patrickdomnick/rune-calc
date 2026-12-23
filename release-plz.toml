@@ -1,0 +1,24 @@
+[workspace]
+allow_dirty = false
+changelog_update = true
+dependencies_update = false
+git_release_enable = true
+pr_draft = false
+pr_labels = ["release", "automerge"]
+publish = false
+semver_check = false
+changelog_config = "cliff.toml"
+
+[[package]]
+name = "rune-calc"
+version_group = "rune-calc"
+git_tag_enable = true
+git_tag_name = "v{{ version }}"
+git_release_enable = true
+git_release_name = "v{{ version }}"
+publish = false
+
+[[package]]
+name = "xtask"
+release = false
+publish = false

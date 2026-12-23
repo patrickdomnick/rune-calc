@@ -1,0 +1,4 @@
+[alias]
+xtask = "run --package xtask --"
+lint = "clippy --workspace --all-targets -- -D warnings"
+visual = "run --package xtask -- visual"

@@ -1,0 +1,36 @@
+name: Bug report
+description: Report a calculation, layout, rendering, or automation bug
+title: "fix: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Launch rune-calc
+        2. Click ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode / Theme
+      options:
+        - Standard (Obsidian)
+        - Scientific (Obsidian)
+        - Porcelain (Light)
+        - Braun (ET66)
+  - type: input
+    id: os
+    attributes:
+      label: OS & Rust version
+      placeholder: "Windows 11 / rustc 1.100.1"
