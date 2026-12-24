@@ -395,7 +395,10 @@ fn decode_png(path: &Path) -> Result<(u32, u32, Vec<u8>), String> {
     let mut reader = decoder
         .read_info()
         .map_err(|e| format!("decode info {}: {e}", path.display()))?;
-    let mut buf = vec![0; reader.output_buffer_size()];
+    let size = reader
+        .output_buffer_size()
+        .ok_or_else(|| format!("decode frame {}: image too large", path.display()))?;
+    let mut buf = vec![0; size];
     let info = reader
         .next_frame(&mut buf)
         .map_err(|e| format!("decode frame {}: {e}", path.display()))?;
